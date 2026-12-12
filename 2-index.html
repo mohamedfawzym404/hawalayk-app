@@ -256,6 +256,58 @@ img{max-width:100%;display:block}
 .rcitem .rchead .rcstars{margin-inline-start:auto;font-size:12px}
 .rcitem p{margin:4px 0 0;font-size:13.5px;color:#3C5568;line-height:1.5}
 
+/* ===== v3: عارض الصور ===== */
+body.lb-on{overflow:hidden}
+.lb{position:fixed;inset:0;z-index:120;background:rgba(6,14,22,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:pan-y}
+.lb[hidden]{display:none}
+.lb-top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:14px 16px;gap:10px}
+.lb-x{width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:19px;line-height:1;cursor:pointer}
+.lb-count{color:#cfe0ee;font-size:13px;background:rgba(255,255,255,.12);padding:5px 11px;border-radius:20px}
+.lb-stage{flex:1;width:100%;display:flex;align-items:center;justify-content:center;padding:56px 8px 20px}
+.lb-stage img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
+.lb-nav{position:absolute;left:0;right:0;bottom:26px;display:flex;justify-content:center;gap:14px}
+.lb-nav button{width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:26px;line-height:1;cursor:pointer}
+.post .photogrid img,.pthumb img,.phero-img,.mimg img,.avatar img,.hero-av img{cursor:zoom-in}
+
+/* ===== v3: لايكات ===== */
+.likebtn{display:inline-flex;align-items:center;gap:6px;border:0;background:#F2F7FC;color:#5B7286;border-radius:999px;padding:7px 13px;font-family:inherit;font-size:13px;cursor:pointer}
+.likebtn svg{width:17px;height:17px;stroke:currentColor;fill:none}
+.likebtn b{font-weight:600;font-size:12.5px}
+.likebtn.on{background:#FFE9EF;color:#E23E63}
+.likebtn.on svg{fill:#E23E63;stroke:#E23E63}
+.cmt-like{margin-top:8px;display:flex}
+
+/* ===== v3: إشعارات ===== */
+.iconbtn.bell{position:relative}
+.nbadge{position:absolute;top:-2px;inset-inline-end:-2px;min-width:17px;height:17px;border-radius:9px;background:#E23E63;color:#fff;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.notif{display:flex;gap:11px;align-items:flex-start;background:#fff;border-radius:14px;padding:12px;margin-bottom:8px;text-decoration:none;color:inherit;box-shadow:0 2px 10px rgba(13,36,56,.05)}
+.notif p{margin:0;font-size:13.5px;line-height:1.5;color:#1E3448}
+.notif.unread{background:#F3F9FF;box-shadow:0 2px 10px rgba(28,155,234,.14)}
+.ndot{width:9px;height:9px;border-radius:50%;background:#1C9BEA;flex:0 0 auto;margin-top:6px}
+
+/* ===== v3: صفحة الشخص ===== */
+.hero{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 3px 14px rgba(13,36,56,.07)}
+.hero-cover{height:78px;background:linear-gradient(135deg,#1C9BEA,#4FC3F7 60%,#B3E5FC)}
+.hero-body{padding:0 14px 14px}
+.hero-top{display:flex;gap:12px;align-items:flex-end;margin-top:-42px}
+.hero-av{width:84px;height:84px;border-radius:50%;overflow:hidden;border:3px solid #fff;background:#EAF4FC;flex:0 0 auto}
+.hero-av img{width:100%;height:100%;object-fit:cover}
+.hero-id{flex:1;min-width:0;padding-bottom:2px}
+.hero-id h2{margin:0;font-size:18px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.hero-id p{margin:2px 0 0;font-size:12.5px}
+.hero-bio{margin:10px 0 0;font-size:13.5px;line-height:1.6;color:#3C5568}
+.hero-actions{margin-top:12px;gap:8px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;background:#fff;border-radius:14px;padding:9px 14px;text-decoration:none;color:inherit;text-align:center;min-width:74px;box-shadow:0 2px 10px rgba(13,36,56,.05)}
+.chip b{display:block;font-size:17px;color:#1C9BEA;line-height:1.2}
+.chip span{font-size:11.5px;color:#7B8FA1}
+.ratehint{font-size:12px;margin:6px 0 0}
+.cmtcard{display:block;background:#fff;border-radius:14px;padding:12px;margin-bottom:8px;text-decoration:none;color:inherit;box-shadow:0 2px 10px rgba(13,36,56,.05)}
+.cmtcard p{margin:0 0 5px;font-size:13.5px;line-height:1.55;color:#22384C}
+.cmtcard span{font-size:11.5px}
+.section-head span{font-size:12.5px}
+
 </style>
 </head>
 <body>
@@ -1142,16 +1194,21 @@ SCREENS.community = async function () {
 };
 
 SCREENS.post = async function (r) {
-  const { data: p } = await sb.from('posts').select('*, profiles:author_id(full_name,avatar_url,is_verified)').eq('id', r.id).maybeSingle();
+  const [pr, cr] = await Promise.all([
+    sb.from('posts').select('*, profiles:author_id(full_name,avatar_url,is_verified)').eq('id', r.id).maybeSingle(),
+    sb.from('comments').select('*, profiles:author_id(full_name,avatar_url,is_verified)').eq('post_id', r.id).order('created_at')
+  ]);
+  const p = pr.data;
   if (!p) { view().innerHTML = appbar('مش موجود') + '<div class="pad">' + emptyBlock('المنشور مش موجود', 'يمكن اتمسح.', 'المجتمع', '#/community') + '</div>'; return; }
-  const { data: cs } = await sb.from('comments').select('*, profiles:author_id(full_name,avatar_url,is_verified)').eq('post_id', p.id).order('created_at');
+  const cs = cr.data;
   const comments = cs || [];
   const minePost = S.me && p.author_id === S.me.id;
   view().innerHTML = appbar('المنشور', '', minePost ? '<button class="iconbtn" id="delPost" aria-label="مسح">' + icon('trash') + '</button>' : '') + '<div class="pad">' + postCard(p, true) +
+    '<div class="row" style="justify-content:space-between;align-items:center;margin-top:10px">' + likeBtn('post', p.id, 0) + '<span class="muted" style="font-size:12px">' + comments.length + ' تعليق</span></div>' +
     '<div class="card pad mt6"><h3>التعليقات (' + comments.length + ')</h3><div id="cmts" class="mt6">' +
     (comments.length ? comments.map((c) => '<div class="review"><div class="row" style="gap:10px;align-items:center">' + avatar(c.profiles || {}, 32) +
       '<div style="flex:1"><b>' + esc((c.profiles && c.profiles.full_name) || 'مستخدم') + ((c.profiles && c.profiles.is_verified) ? vbadge() : '') + '</b><span class="muted" style="display:block;font-size:11.5px">' + timeAgo(c.created_at) + '</span></div></div>' +
-      '<p>' + esc(c.body) + '</p></div>').join('') : '<p class="muted">مفيش تعليقات، كن أول واحد.</p>') +
+      '<p>' + esc(c.body) + '</p><div class="cmt-like">' + likeBtn('comment', c.id, 0) + '</div></div>').join('') : '<p class="muted">مفيش تعليقات، كن أول واحد.</p>') +
     '</div><div class="chat-input mt6"><input id="cInput" placeholder="اكتب تعليق"><button class="btn" id="cSend">' + icon('send') + '</button></div></div></div>';
   const send = async () => {
     const body = $('#cInput').value.trim();
@@ -1704,6 +1761,399 @@ SCREENS.user = async function (r) {
 
 window.addEventListener('hashchange', () => { if (S.ready) route(); });
 document.addEventListener('DOMContentLoaded', () => { boot().catch((e) => { console.error(e); }); });
+
+/* حواليك v3 — صور بملء الشاشة، لايكات، إشعارات، صفحة شخص جديدة */
+
+/* ================= 1) عارض الصور ================= */
+const LB = { urls: [], i: 0 };
+
+function lbPaint() {
+  const img = $('#lbImg'); if (!img) return;
+  img.src = LB.urls[LB.i] || '';
+  const c = $('#lbCount'); if (c) c.textContent = LB.urls.length > 1 ? (LB.i + 1) + ' / ' + LB.urls.length : '';
+  const p = $('#lbPrev'), n = $('#lbNext');
+  const many = LB.urls.length > 1;
+  if (p) p.style.visibility = many ? 'visible' : 'hidden';
+  if (n) n.style.visibility = many ? 'visible' : 'hidden';
+}
+function lbStep(d) { if (!LB.urls.length) return; LB.i = (LB.i + d + LB.urls.length) % LB.urls.length; lbPaint(); }
+function closePhoto() { const d = $('#lb'); if (d) { d.hidden = true; d.classList.remove('open'); } document.body.classList.remove('lb-on'); }
+
+function openPhoto(urls, i) {
+  const list = (urls || []).filter(Boolean);
+  if (!list.length) return;
+  let d = $('#lb');
+  if (!d) {
+    d = document.createElement('div');
+    d.id = 'lb'; d.className = 'lb'; d.hidden = true;
+    d.innerHTML = '<div class="lb-top"><span id="lbCount" class="lb-count"></span><button class="lb-x" id="lbClose" aria-label="قفل">✕</button></div>' +
+      '<div class="lb-stage" id="lbStage"><img id="lbImg" alt=""></div>' +
+      '<div class="lb-nav"><button id="lbPrev" aria-label="اللي قبل">‹</button><button id="lbNext" aria-label="اللي بعده">›</button></div>';
+    document.body.appendChild(d);
+    $('#lbClose').onclick = closePhoto;
+    $('#lbPrev').onclick = (e) => { e.stopPropagation(); lbStep(-1); };
+    $('#lbNext').onclick = (e) => { e.stopPropagation(); lbStep(1); };
+    d.addEventListener('click', (e) => { if (e.target === d || e.target.id === 'lbStage' || e.target.id === 'lbImg') closePhoto(); });
+    let sx = 0, sy = 0;
+    d.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    d.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) lbStep(dx > 0 ? -1 : 1);
+      else if (dy > 90) closePhoto();
+    }, { passive: true });
+    document.addEventListener('keydown', (e) => {
+      if (d.hidden) return;
+      if (e.key === 'Escape') closePhoto();
+      if (e.key === 'ArrowRight') lbStep(-1);
+      if (e.key === 'ArrowLeft') lbStep(1);
+    });
+  }
+  LB.urls = list; LB.i = Math.max(0, Math.min(i || 0, list.length - 1));
+  d.hidden = false; d.classList.add('open'); document.body.classList.add('lb-on');
+  lbPaint();
+}
+
+document.addEventListener('click', function (e) {
+  const im = e.target && e.target.closest ? e.target.closest('img') : null;
+  if (!im) return;
+  if (im.id === 'lbImg') return;
+  e.preventDefault(); e.stopPropagation();
+  const holder = im.closest('[data-photos]');
+  let urls = [im.getAttribute('data-full') || im.src];
+  if (holder) { try { const j = JSON.parse(holder.getAttribute('data-photos')); if (j && j.length) urls = j; } catch (err) {} }
+  openPhoto(urls, Number(im.getAttribute('data-i') || 0));
+}, true);
+
+/* أي صورة تظهر في التطبيق تتفتح بملء الشاشة */
+function hydratePhotos() {
+  const imgs = document.querySelectorAll('img');
+  for (let i = 0; i < imgs.length; i++) {
+    const im = imgs[i];
+    if (im.id === 'lbImg') continue;
+    if (!im.getAttribute('data-full')) im.setAttribute('data-full', im.src);
+  }
+}
+
+/* ================= 2) اللايكات ================= */
+function likeBtn(kind, id, n) {
+  const attr = kind === 'post' ? 'data-like-post' : 'data-like-comment';
+  return '<button class="likebtn" ' + attr + '="' + id + '" data-nonav="1" aria-label="لايك">' + icon('heart') +
+    '<b data-likes-' + kind + '="' + id + '">' + (n || 0) + '</b></button>';
+}
+
+async function toggleLike(kind, id) {
+  if (!S.session) { go('#/auth'); return; }
+  const me = S.session.user.id;
+  const table = kind === 'post' ? 'post_likes' : 'comment_likes';
+  const col = kind === 'post' ? 'post_id' : 'comment_id';
+  const btn = $('[data-like-' + kind + '="' + id + '"]');
+  const on = btn && btn.classList.contains('on');
+  const payload = {}; payload[col] = id; payload.user_id = me;
+  const res = on
+    ? await sb.from(table).delete().eq(col, id).eq('user_id', me)
+    : await sb.from(table).insert(payload);
+  if (res.error) { toast('مش عارف أسجل اللايك دلوقتي'); return; }
+  if (btn) {
+    btn.classList.toggle('on', !on);
+    const b = btn.querySelector('b');
+    if (b) b.textContent = Math.max(0, Number(b.textContent || 0) + (on ? -1 : 1));
+    if (!on && navigator.vibrate) { try { navigator.vibrate(30); } catch (e) {} }
+  }
+}
+
+document.addEventListener('click', function (e) {
+  const b = e.target && e.target.closest ? e.target.closest('[data-like-post],[data-like-comment]') : null;
+  if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  if (b.hasAttribute('data-like-post')) toggleLike('post', b.getAttribute('data-like-post'));
+  else toggleLike('comment', b.getAttribute('data-like-comment'));
+}, true);
+
+async function hydrateLikes() {
+  const postIds = [].slice.call(document.querySelectorAll('[data-like-post]')).map((b) => b.getAttribute('data-like-post'));
+  const cmtIds = [].slice.call(document.querySelectorAll('[data-like-comment]')).map((b) => b.getAttribute('data-like-comment'));
+  const me = S.session && S.session.user.id;
+  const jobs = [];
+  if (postIds.length) jobs.push(sb.from('post_likes').select('post_id,user_id').in('post_id', postIds).then((r) => ['post', r.data || []]));
+  if (cmtIds.length) jobs.push(sb.from('comment_likes').select('comment_id,user_id').in('comment_id', cmtIds).then((r) => ['comment', r.data || []]));
+  if (!jobs.length) return;
+  const res = await Promise.all(jobs);
+  res.forEach((pair) => {
+    const kind = pair[0], rows = pair[1];
+    const col = kind === 'post' ? 'post_id' : 'comment_id';
+    const count = {}, mine = {};
+    rows.forEach((r) => { const k = r[col]; count[k] = (count[k] || 0) + 1; if (r.user_id === me) mine[k] = true; });
+    Object.keys(count).forEach((k) => {
+      const b = $('[data-likes-' + kind + '="' + k + '"]'); if (b) b.textContent = count[k];
+      const btn = $('[data-like-' + kind + '="' + k + '"]'); if (btn) btn.classList.toggle('on', !!mine[k]);
+    });
+  });
+}
+
+/* ================= 3) الإشعارات ================= */
+let lastUnread = 0;
+
+async function refreshNotifBadge(announce) {
+  if (!S.session) return;
+  const { data } = await sb.from('notifications').select('id,body,created_at')
+    .eq('user_id', S.session.user.id).eq('is_read', false)
+    .order('created_at', { ascending: false }).limit(20);
+  const rows = data || [];
+  const n = rows.length;
+  const badge = $('#nBadge');
+  if (badge) { badge.hidden = n === 0; badge.textContent = n > 9 ? '9+' : String(n); }
+  if (announce && n > lastUnread && rows[0]) {
+    toast(rows[0].body || 'عندك إشعار جديد');
+    if (navigator.vibrate) { try { navigator.vibrate(120); } catch (e) {} }
+  }
+  lastUnread = n;
+}
+
+const _appbar = appbar;
+appbar = function (title, sub, right) {
+  const bell = '<button class="iconbtn bell" id="bellBtn" aria-label="الإشعارات" data-nav="#/notifications">' +
+    icon('bell') + '<span class="nbadge" id="nBadge" hidden>0</span></button>';
+  return _appbar(title, sub, (right || '') + bell);
+};
+
+document.addEventListener('click', function (e) {
+  const b = e.target && e.target.closest ? e.target.closest('#bellBtn') : null;
+  if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  go('#/notifications');
+}, true);
+
+SCREENS.notifications = async function () {
+  view().innerHTML = appbar('الإشعارات', 'كل اللي حصل معاك', '') +
+    '<div class="pad"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px">' +
+    '<span class="muted" style="font-size:12.5px">آخر 50 إشعار</span>' +
+    '<button class="btn ghost sm" id="readAll">علّم الكل مقروء</button></div>' +
+    '<div id="nList"><div class="skeleton"></div><div class="skeleton" style="margin-top:8px"></div></div></div>';
+  const { data } = await sb.from('notifications').select('*, profiles:actor_id(full_name,avatar_url,is_verified)')
+    .eq('user_id', S.session.user.id).order('created_at', { ascending: false }).limit(50);
+  const rows = data || [];
+  const box = $('#nList');
+  if (!rows.length) {
+    box.innerHTML = emptyBlock('مفيش إشعارات', 'لما حد يبعتلك رسالة أو يعلّق أو يعمل لايك على حاجة ليك، هتلاقيها هنا.', 'المجتمع', '#/community');
+  } else {
+    box.innerHTML = rows.map((n) => {
+      const target = (n.type === 'message' && n.conversation_id) ? '#/chat/' + n.conversation_id : (n.post_id ? '#/post/' + n.post_id : '#/home');
+      const pr = n.profiles || {};
+      return '<a class="notif' + (n.is_read ? '' : ' unread') + '" data-nid="' + n.id + '" data-nav="' + target + '" href="' + target + '">' +
+        avatar(pr, 42) + '<div style="flex:1;min-width:0"><p>' + esc(n.body || 'إشعار') + '</p>' +
+        '<span class="muted" style="font-size:11.5px">' + timeAgo(n.created_at) + '</span></div>' +
+        (n.is_read ? '' : '<i class="ndot"></i>') + '</a>';
+    }).join('');
+    const items = box.querySelectorAll('[data-nid]');
+    for (let i = 0; i < items.length; i++) {
+      items[i].addEventListener('click', function () {
+        const nid = this.getAttribute('data-nid');
+        sb.from('notifications').update({ is_read: true }).eq('id', nid).then(() => refreshNotifBadge());
+        this.classList.remove('unread');
+        const dot = this.querySelector('.ndot'); if (dot) dot.remove();
+      });
+    }
+  }
+  $('#readAll').onclick = async () => {
+    await sb.from('notifications').update({ is_read: true }).eq('user_id', S.session.user.id).eq('is_read', false);
+    toast('اتعلم الكل مقروء');
+    route();
+  };
+};
+
+/* ================= 4) بطاقة المنشور باللايكات ================= */
+postCard = function (p, compact) {
+  const prof = p.profiles || {};
+  const photos = p.photos || [];
+  const ph = photos.length
+    ? '<div class="photogrid n' + Math.min(photos.length, 4) + '" data-photos=\'' + esc(JSON.stringify(photos)) + '\'>' +
+      photos.slice(0, 4).map((u, i) => '<img src="' + esc(u) + '" data-full="' + esc(u) + '" data-i="' + i + '" alt="" loading="lazy">').join('') + '</div>'
+    : '';
+  return '<div class="post card" data-nav="#/post/' + p.id + '" role="link" tabindex="0">' +
+    '<div class="post-head">' +
+      '<span data-nav="#/user/' + p.author_id + '" style="display:inline-flex">' + avatar(prof, 40) + '</span>' +
+      '<div style="flex:1;min-width:0" data-nav="#/user/' + p.author_id + '"><b>' + esc(prof.full_name || 'مستخدم') +
+      (prof.is_verified ? vbadge() : '') + (p.is_pinned ? pinChip() : '') + '</b><span>' + timeAgo(p.created_at) + '</span></div>' +
+    '</div>' +
+    (p.body ? '<p class="post-body">' + esc(p.body) + '</p>' : '') + ph +
+    (compact ? '' : '<div class="post-foot">' + likeBtn('post', p.id, 0) +
+      '<a class="link-more" data-nonav="1" href="#/post/' + p.id + '">' + icon('comment') + ' التعليقات</a>' +
+      '<a data-nonav="1" class="share-wa" target="_blank" rel="noopener" href="' + waLink((p.body || 'منشور على حواليك').slice(0, 120) + ' — ' + location.origin + location.pathname + '#/post/' + p.id) + '">واتساب</a></div>') +
+    '</div>';
+};
+
+/* ================= 5) صفحة الشخص الجديدة ================= */
+SCREENS.user = async function (r) {
+  const id = r.id;
+  view().innerHTML = appbar('الحساب') + '<div class="pad">' +
+    '<div class="skeleton" style="height:170px;border-radius:18px"></div>' +
+    '<div class="skeleton" style="height:96px;margin-top:12px;border-radius:18px"></div>' +
+    '<div class="skeleton" style="height:120px;margin-top:12px;border-radius:18px"></div></div>';
+
+  const d = await userData(id);
+  const p = d.p;
+  if (!p) {
+    view().innerHTML = appbar('مش موجود') + '<div class="pad">' + emptyBlock('الحساب مش موجود', 'يمكن اتمسح.', 'المجتمع', '#/community') + '</div>';
+    return;
+  }
+  const svc = d.svc || [], posts = d.posts || [], lst = d.lst || [];
+  const isMe = S.me && S.me.id === id;
+  const stats = svc.length ? await serviceStats(svc.map((x) => x.id)) : {};
+  const totals = svc.reduce(function (a, x) { const st = stats[x.id] || { ratings_count: 0, avg_stars: 0 }; a.n += st.ratings_count || 0; a.sum += (st.avg_stars || 0) * (st.ratings_count || 0); return a; }, { n: 0, sum: 0 });
+
+  const { data: cs } = await sb.from('comments')
+    .select('id,body,created_at,post_id,posts:post_id(body)')
+    .eq('author_id', id).order('created_at', { ascending: false }).limit(8);
+  const comments = cs || [];
+
+  const prs = d.ratings || [];
+  const pn = prs.length;
+  const pavg = pn ? prs.reduce(function (a, x) { return a + x.stars; }, 0) / pn : 0;
+  const mineRow = prs.filter(function (x) { return S.session && x.rater_id === S.session.user.id; })[0];
+  const mineStars = mineRow ? mineRow.stars : 0;
+  const mineComment = mineRow && mineRow.comment ? mineRow.comment : '';
+
+  const statChip = (n, label, href) => '<a class="chip" href="' + href + '"><b>' + n + '</b><span>' + label + '</span></a>';
+
+  const hero =
+    '<div class="hero">' +
+      '<div class="hero-cover"></div>' +
+      '<div class="hero-body">' +
+        '<div class="hero-top">' +
+          '<div class="hero-av">' + avatar(p, 84) + '</div>' +
+          '<div class="hero-id"><h2>' + esc(p.full_name || 'مستخدم') + (p.is_verified ? vbadge() : '') + '</h2>' +
+            '<p class="muted">' + esc(p.area || 'المنطقة مش محددة') + (isMe ? ' · صفحتك' : '') + '</p>' +
+            (p.phone ? '<a class="phonelink" href="tel:' + esc(telHref(p.phone)) + '">📞 <span dir="ltr">' + esc(p.phone) + '</span></a>' : '') +
+          '</div>' +
+        '</div>' +
+        (p.bio ? '<p class="hero-bio">' + esc(p.bio) + '</p>' : '') +
+        (!isMe ? '<div class="row hero-actions">' +
+          (p.phone ? '<a class="btn" style="flex:1;text-align:center" href="tel:' + esc(telHref(p.phone)) + '">' + icon('phone') + ' اتصال</a>' : '') +
+          '<button class="btn ghost" style="flex:1" id="msgUser">' + icon('chat') + ' رسالة</button>' +
+          '</div>' : '') +
+      '</div>' +
+    '</div>';
+
+  const chips = '<div class="chips">' +
+    statChip(svc.length, 'خدمة', '#secSvc') +
+    statChip(posts.length, 'منشور', '#secPosts') +
+    statChip(lst.length, 'إعلان', '#secLst') +
+    statChip(comments.length ? '+' + comments.length : '0', 'تعليق', '#secCmt') +
+    statChip(pn ? pavg.toFixed(1) : '—', 'تقييم', '#secRate') +
+    '</div>';
+
+  const rateCard = isMe ? '' :
+    '<div class="ratecard" id="secRate">' +
+      '<div class="ratehead"><b>تقييم الناس ليه</b><span>' + (pn ? pavg.toFixed(1) + ' من 5 · ' + pn + ' تقييم' : 'لسه محدش قيّمه') + '</span></div>' +
+      '<div class="rateavg">' + starRow(pavg) + '</div>' +
+      personStars(id, mineStars) +
+      '<p class="muted ratehint">' + (mineStars ? 'تقييمك: ' + mineStars + ' نجوم — اضغط نجمة تغيّرها' : 'اضغط على النجوم — النجوم لوحدها كفاية، والتعليق اختياري') + '</p>' +
+      (mineStars ? '<div class="ratecomment"><input id="prComment" placeholder="تعليق (اختياري)" value="' + esc(mineComment) + '"><button class="btn sm" id="prSave">حفظ التعليق</button></div>' : '') +
+      commentsHtml(prs) +
+    '</div>';
+
+  const svcCard = (s) => {
+    const st = stats[s.id] || { ratings_count: 0, avg_stars: 0 };
+    return '<div class="pcard">' +
+      '<a class="pthumb" href="#/service/' + s.id + '">' + (s.photo_url ? '<img src="' + esc(s.photo_url) + '" alt="" data-full="' + esc(s.photo_url) + '">' : icon(catIcon(s.category), 'big')) + '</a>' +
+      '<div class="pbody"><a href="#/service/' + s.id + '"><b>' + esc(s.name) + '</b><span>' + esc(catName(s.category)) + (s.area ? ' · ' + esc(s.area) : '') + '</span></a>' +
+      '<span class="stars">' + starRow(st.avg_stars) + ' <em>' + (st.ratings_count || 0) + ' تقييم</em></span>' +
+      (!isMe ? '<span class="ratebtn" data-rate="' + s.id + '">قيّم الخدمة ★</span>' : '') + '</div></div>';
+  };
+
+  view().innerHTML = appbar(p.full_name || 'حساب') + '<div class="pad">' + hero + chips + rateCard +
+    '<div class="section" id="secSvc"><div class="section-head"><h2>خدماته</h2><span class="muted">' + svc.length + '</span></div>' +
+      (svc.length ? svc.map(svcCard).join('') : '<p class="muted">مفيش خدمات لسه.</p>') + '</div>' +
+    '<div class="section" id="secPosts"><div class="section-head"><h2>منشوراته</h2><span class="muted">' + posts.length + '</span></div>' +
+      (posts.length ? posts.map((x) => postCard(x)).join('') : '<p class="muted">مفيش منشورات.</p>') + '</div>' +
+    '<div class="section" id="secLst"><div class="section-head"><h2>إعلاناته</h2><span class="muted">' + lst.length + '</span></div>' +
+      (lst.length ? '<div class="mgrid">' + lst.map(listingCard).join('') + '</div>' : '<p class="muted">مفيش إعلانات.</p>') + '</div>' +
+    '<div class="section" id="secCmt"><div class="section-head"><h2>تعليقاته</h2><span class="muted">' + comments.length + '</span></div>' +
+      (comments.length ? comments.map((c) =>
+        '<a class="cmtcard" href="#/post/' + c.post_id + '"><p>' + esc(c.body) + '</p>' +
+        '<span class="muted">' + timeAgo(c.created_at) + (c.posts && c.posts.body ? ' · على منشور: ' + esc(String(c.posts.body).slice(0, 40)) : '') + '</span></a>').join('')
+        : '<p class="muted">مفيش تعليقات.</p>') + '</div>' +
+    (totals.n ? '<p class="fineprint">تقييم خدماته: ' + (totals.sum / totals.n).toFixed(1) + ' من 5 (' + totals.n + ' تقييم خدمة)</p>' : '') +
+    '</div>';
+
+  const mb = $('#msgUser');
+  if (mb) mb.onclick = () => startChat(id, p.full_name);
+  const bs = $('.bigstars');
+  if (bs) bs.onclick = (e) => { const t = e.target.closest('[data-pstar]'); if (t) ratePerson(id, Number(t.getAttribute('data-pstar'))); };
+  const ps = $('#prSave');
+  if (ps) ps.onclick = () => ratePerson(id, mineStars, $('#prComment').value);
+  hydratePhotos();
+  hydrateLikes();
+};
+
+/* رابط «شوف صفحتك زي ما الناس شايفنها» في حسابي */
+function maybeAddSeePublic() {
+  if (!S.route || S.route.name !== 'profile' || !S.me) return;
+  if ($('#seePublic')) return;
+  const rl = document.querySelector('.rowlist');
+  if (!rl) return;
+  const a = document.createElement('a');
+  a.className = 'row'; a.id = 'seePublic'; a.href = '#/user/' + S.me.id;
+  a.innerHTML = icon('user') + '<span>شوف صفحتك زي ما الناس شايفنها</span>' + icon('chev', 'ic chev-l');
+  rl.insertBefore(a, rl.firstChild);
+}
+
+/* ================= 6) تشغيل عام بعد كل رسم ================= */
+const _route = route;
+route = async function () {
+  await _route();
+  try { hydratePhotos(); } catch (e) {}
+  try { maybeAddSeePublic(); } catch (e) {}
+  try { refreshNotifBadge(true); } catch (e) {}
+  try { hydrateLikes(); } catch (e) {}
+};
+
+window.addEventListener('load', function () {
+  setTimeout(function () { refreshNotifBadge(false); }, 1500);
+  setInterval(function () { if (S.session && !document.hidden) refreshNotifBadge(true); }, 20000);
+});
+
+/* ================= 7) تقييم صاحب الخدمة داخل صفحة الخدمة ================= */
+const _serviceScreen2 = SCREENS.service;
+SCREENS.service = async function (r) {
+  await _serviceScreen2(r);
+  const host = view().querySelector('.pad');
+  if (!host) return;
+  const { data: s } = await sb.from('services').select('owner_id').eq('id', r.id).maybeSingle();
+  if (!s) return;
+  const { data: prs } = await sb.from('person_ratings').select('stars').eq('target_id', s.owner_id);
+  const n = (prs || []).length;
+  const avg = n ? prs.reduce(function (a, x) { return a + x.stars; }, 0) / n : 0;
+  const card = document.createElement('div');
+  card.className = 'card pad mt6';
+  card.innerHTML = '<div class="section-head"><h3>تقييم صاحب الخدمة</h3></div>' +
+    '<div class="row" style="justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">' +
+    '<span>' + (n ? '<b style="font-size:17px">' + avg.toFixed(1) + '</b> ' + starRow(avg) + ' <span class="muted" style="font-size:12px">(' + n + ' تقييم)</span>' : '<span class="muted">لسه محدش قيّمه</span>') + '</span>' +
+    '<a class="btn ghost sm" href="#/user/' + s.owner_id + '">شوف صفحته وقيّمه</a></div>';
+  host.appendChild(card);
+};
+
+/* ================= 8) تنقل فوري في كل الشاشات ================= */
+const SCREEN_TITLES = { home: 'حواليك', services: 'الخدمات', service: 'الخدمة', community: 'المجتمع', post: 'المنشور', market: 'السوق', listing: 'الإعلان', messages: 'الرسائل', chat: 'محادثة', notifications: 'الإشعارات', search: 'البحث', user: 'الحساب', profile: 'حسابي', myservices: 'خدماتي', mylistings: 'إعلاناتي', myrequests: 'طلباتي', incoming: 'طلبات واردة', jobs: 'الوظائف', add: 'إضافة', request: 'اطلب خدمة', newservice: 'خدمة جديدة' };
+
+function paintSkeleton() {
+  if (!S.session) return;
+  let name = 'home';
+  try { const r = parseRoute(); if (r && r.name) name = r.name; } catch (e) {}
+  if (name === 'auth') return;
+  const title = SCREEN_TITLES[name] || 'حواليك';
+  view().innerHTML = appbar(title) +
+    '<div class="pad"><div class="skeleton" style="height:20px;width:45%"></div>' +
+    '<div class="skeleton" style="height:104px;margin-top:14px;border-radius:16px"></div>' +
+    '<div class="skeleton" style="height:104px;margin-top:12px;border-radius:16px"></div>' +
+    '<div class="skeleton" style="height:104px;margin-top:12px;border-radius:16px"></div></div>';
+}
+
+const _route2 = route;
+route = async function () {
+  try { paintSkeleton(); } catch (e) {}
+  await _route2();
+};
 </script>
 <script>
 if ('serviceWorker' in navigator) {
