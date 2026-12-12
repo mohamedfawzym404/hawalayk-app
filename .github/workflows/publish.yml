@@ -1,0 +1,49 @@
+name: publish
+
+# انشر نسخة التطبيق: ارفع الملف في مجلد _src من واجهة جيتهاب،
+# والورك فلو بينسخه على index.html في كوميت واحد — من غير ما الموقع يغيب.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '_src/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Copy staged files to the site root
+        run: |
+          set -euo pipefail
+          for f in _src/*; do
+            if [ ! -f "$f" ]; then continue; fi
+            name="$(basename "$f" | sed -E 's/^[0-9]+-//')"
+            if [ "$name" = "README.md" ]; then continue; fi
+            cp "$f" "./$name"
+            echo "$f -> $name"
+          done
+          git status --short
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "hawalayk publish"
+          git config user.email "publish@users.noreply.github.com"
+          if git diff --quiet && git diff --cached --quiet; then
+            echo "nothing to publish"
+            exit 0
+          fi
+          git add -A
+          git commit -m "publish: _src -> site root"
+          git push
