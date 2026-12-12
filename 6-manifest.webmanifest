@@ -1,0 +1,21 @@
+{
+  "name": "حواليك — خدمات ومجتمع مدينة الشهداء",
+  "short_name": "حواليك",
+  "description": "خدمات ومجتمع مدينة الشهداء والمنوفية: مقدمين خدمات، سوق، ومجتمع.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#F6FAFD",
+  "theme_color": "#1C9BEA",
+  "categories": ["social", "shopping", "business"],
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-192-maskable.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "./icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
