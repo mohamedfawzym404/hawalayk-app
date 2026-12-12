@@ -26,7 +26,8 @@ jobs:
       - name: Copy staged files to the site root
         run: |
           set -euo pipefail
-          for f in _src/*; do
+          # sort -V عشان لو جيتهاب سمّى الملف 10-index.html يفضل هو الأحدث
+          for f in $(printf '%s\n' _src/* | sort -V); do
             if [ ! -f "$f" ]; then continue; fi
             name="$(basename "$f" | sed -E 's/^[0-9]+-//')"
             if [ "$name" = "README.md" ]; then continue; fi
